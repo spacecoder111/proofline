@@ -4,6 +4,8 @@
 
 Proofline draws a line from a job requirement to the sentence where you used it. Remove a claim in the stress test and see exactly which skills lose their only supporting example. Correct weak matches, compare edits, and rehearse the questions a reviewer might ask.
 
+[Download the offline app](https://github.com/spacecoder111/proofline/raw/refs/heads/main/Proofline.html) · [Evidence pack](Proofline-Evidence.pdf) · [Build history](docs/history.md)
+
 ## Run in ten seconds
 
 Open **dist/index.html** in a current Chrome, Edge or Firefox browser. Keep the four files in dist together. No install, server, account, API key or internet connection is required. The portable release **Proofline.html** is a single file you can open directly after downloading. Browser previews inside other apps may block scripts.
