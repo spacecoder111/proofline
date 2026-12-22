@@ -25,3 +25,15 @@ test('custom terms are literal and bounded',()=>{
  assert.deepEqual(parse('K8s,Kubernetes,User testing'),['Kubernetes','User testing']);
  assert.throws(()=>parse(', ')); assert.throws(()=>parse('x'.repeat(49)));
 });
+test('JS inside a framework name does not imply JavaScript',()=>{
+ assert.deepEqual(detect('Build with React.js, Node.js or Next.js'),['React','Node.js','Next.js']);
+});
+test('a skills heading cannot masquerade as an action',()=>{
+ assert.equal(result('Java','Skills: Java, building, SQL, CSS').state,'listed');
+});
+test('stress test distinguishes single and redundant support',()=>{
+ const {stress}=require('../dist/engine.js');
+ const data=analyze(['Docker','Java','SQL','AWS'],'Built Java and Docker integrations for SQL.\nTested SQL queries using Docker.\nSkills: AWS');
+ assert.deepEqual(stress(data).map(x=>[x.index,x.labels]),[[0,['Java']]]);
+ assert.deepEqual(stress(analyze(['Java'],'Java')),[]);
+});
