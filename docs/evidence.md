@@ -40,8 +40,14 @@ The four authored files under dist run directly. The release generator writes a 
 
 ## 08 Automate
 
-The GitHub Actions workflow runs on pushes, pull requests and manual dispatch. It checks syntax, rule behavior, required assets, forbidden network/storage APIs and the size budget. A Playwright job exercises the generated release with offline Chromium at 390px and 1366px, then uploads the HTML artifact. See a07b34c and cd697e3. Node checks and the manual desktop browser path were run locally. The remote workflow and its narrow viewport check have not been observed running.
+The GitHub Actions workflow runs on pushes, pull requests and manual dispatch. It checks syntax, rule behavior, required assets, forbidden network/storage APIs and the size budget. A Playwright job exercises the generated release with offline Chromium at 390px and 1366px, then uploads the HTML artifact. See a07b34c and cd697e3. Node checks and the manual desktop browser path were run locally. The remote workflow was verified after publication. See the run record below.
+
+## GitHub verification · 23 December 2026
+
+The [initial run](https://github.com/spacecoder111/proofline/actions/runs/51145314791) passed the twelve Node tests but stopped while installing Chromium. Playwright 1.56.1 did not support the runner's Ubuntu 26.04 image. [Commit 0321d36](https://github.com/spacecoder111/proofline/commit/0321d363bb348d798d411dfedd7cc9fff9f35e09) pinned Ubuntu 24.04 and upgraded the GitHub actions. The [next run](https://github.com/spacecoder111/proofline/actions/runs/51145513380) passed the Node checks and offline Chromium scenarios at both 390 and 1366 pixels, then uploaded the proofline-offline artifact.
+
+This addendum supersedes the pre-publication CI status in the original evidence PDF. [Commit mapping](history.md) connects the original nine development commits to their GitHub imports.
 
 ## Next evidence worth collecting
 
-Run the trial in docs/decision.md, record anonymized timings and disagreements, and let the observed errors drive the next tests. Save actual workflow run and review links after publication. Keep any future model and effort choices as shown by the client, with a short task-specific reason.
+Run the trial in docs/decision.md, record anonymized timings and disagreements, and let the observed errors drive the next tests. Add future code review links here. Keep any future model and effort choices as shown by the client, with a short task-specific reason.
