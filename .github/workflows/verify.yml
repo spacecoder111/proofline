@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/check.mjs
+      - run: node scripts/release.mjs
       - name: Exercise offline release in Chromium
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.1
@@ -25,5 +25,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: proofline-offline
-          path: dist/
+          path: Proofline.html
           if-no-files-found: error
