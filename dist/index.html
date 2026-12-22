@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Proofline – Resume evidence map</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script><script defer src="app.js"></script></head>
+<body>
+<header><div class="wrap head">
+<button data-go="map" class="brand" aria-label="Proofline home"><svg viewBox="0 0 40 40" width="37" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#5643e8"/><path d="M9 12C20 12 18 28 31 28M9 20C18 20 21 12 31 12M9 28C20 28 22 20 31 20" stroke="white" stroke-width="3.4" stroke-linecap="round"/></svg>Proofline</button>
+<nav aria-label="Workspace"><button data-go="map">Evidence map</button><button data-go="edit">Rewrite lab</button><button data-go="practice">Interview prep</button></nav>
+<div class="actions"><button class="icon" title="How it works" aria-label="How it works" data-go="help"></button><button class="primary" data-go="new">＋ New match</button></div>
+</div></header>
+<main class="wrap" id="app"></main>
+<footer class="wrap"><span id="private"></span><button data-go="help">How matching works</button><button data-go="reset">Reset workspace</button></footer>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<div id="toast" role="status"></div>
+<div id="print"></div>
+</body></html>
