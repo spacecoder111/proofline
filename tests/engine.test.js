@@ -1,0 +1,27 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+const {detect,parse,analyze}=require('../dist/engine.js');
+const result=(label,text,exclude)=>analyze([label],text,exclude)[0];
+test('avoid substring inflation',()=>{
+ assert.deepEqual(detect('JavaScript, MySQL, GitHub Actions'),['JavaScript','MySQL','GitHub Actions']);
+});
+test('punctuation and aliases',()=>assert.deepEqual(detect('C++ C# .NET k8s RESTful API Postgres'),['C++','C#','.NET','Kubernetes','REST APIs','PostgreSQL']));
+test('a list is not an action',()=>{
+ assert.equal(result('Docker','Skills: Docker, SQL, Java').state,'listed');
+ assert.equal(result('Docker','Built the app without Docker').state,'listed');
+ assert.equal(result('Docker','I plan to learn Docker').state,'listed');
+});
+test('source line survives blank lines and duplicates',()=>{
+ const r=result('Java','Skills: Java\n\nBuilt an API in Java.');
+ assert.equal(r.state,'shown');assert.equal(r.best.index,2);assert.equal(r.hits.length,2);
+});
+test('exclude exact quotes, never an unrelated replacement',()=>{
+ const exclude=[{label:'Java',value:'Built an API in Java.'}];
+ assert.equal(result('Java','Built an API in Java.',exclude).state,'missing');
+ assert.equal(result('Java','Built an API in Java.\nJava',exclude).state,'listed');
+ assert.equal(result('Java','Built a server in Java.',exclude).state,'shown');
+});
+test('custom terms are literal and bounded',()=>{
+ assert.equal(result('[.*]','Built a big thing.').state,'missing');
+ assert.deepEqual(parse('K8s,Kubernetes,User testing'),['Kubernetes','User testing']);
+ assert.throws(()=>parse(', ')); assert.throws(()=>parse('x'.repeat(49)));
+});
