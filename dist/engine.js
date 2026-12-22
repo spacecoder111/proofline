@@ -19,16 +19,16 @@
   const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   function terms(label) {
     const variants = vocabulary.find(group=>group.some(s=>s.toLowerCase()===label.toLowerCase())) || [label];
-    return new RegExp('(?<![\\p{L}\\p{N}_+#])(?:'+variants.map(v=>escape(v).replaceAll(' ','\\s+')).join('|')+')(?![\\p{L}\\p{N}_+#])','iu');
+    return new RegExp('(?<![\\p{L}\\p{N}_+#])(?:'+variants.map(v=>(['JS','TS'].includes(v)?'(?<!\\.)':'')+escape(v).replaceAll(' ','\\s+')).join('|')+')(?![\\p{L}\\p{N}_+#])','iu');
   }
   function detect(text) {
     return vocabulary.map(([label])=>({label,index:text.search(terms(label))}))
       .filter(item=>item.index>=0).sort((a,b)=>a.index-b.index).map(x=>x.label);
   }
-  const actions = /\b(built|created|designed|implemented|maintained|wrote|tested|deployed|integrated|cut|reduced|automated|improved|increased|developed|shipped|led|managed|optimized|analysed|analyzed|delivered|launched|trained|migrated|scaled|refactored|authored|debugged|evaluated|configured|architected|containerized|researched|collaborated|ran|presented|mentored|conducted|used|published|monitored|processed|supported|secured|prototyped|engineered|built|fixed|resolved|added|designed|created|using|building|maintaining|managing|developing|designing)\b/i;
+  const actions = /\b(built|created|designed|implemented|maintained|wrote|tested|deployed|integrated|cut|reduced|automated|improved|increased|developed|shipped|led|managed|optimized|analysed|analyzed|delivered|launched|trained|migrated|scaled|refactored|authored|debugged|evaluated|configured|architected|containerized|researched|collaborated|ran|presented|mentored|conducted|used|published|monitored|processed|supported|secured|prototyped|engineered|fixed|resolved|added|using|building|maintaining|managing|developing|designing)\b/i;
   const caution = /\b(no|never|not|without|lack|lacking|learning|learn|aspiring|hope|plan|planning|want|intend|would|will|currently studying|interested in|haven't|didn't|haven’t|didn’t)\b/i;
   function hasAction(line) {
-    return actions.test(line) && !caution.test(line) && line.trim().split(/\s+/).length>=4;
+    return !/^\s*(?:technical\s+)?(?:skills|tools|technologies|stack)\s*:/i.test(line) && actions.test(line) && !caution.test(line) && line.trim().split(/\s+/).length>=4;
   }
   function analyze(labels,text,excluded=[]) {
     const lines=text.split(/\r?\n/).map((value,index)=>({value:value.trim(),index})).filter(x=>x.value);
@@ -55,7 +55,19 @@
     if(!unique.size||unique.size>24)throw Error('Enter 1 to 24 requirements separated by commas.');
     return [...unique.values()];
   }
-  const api={detect,analyze,parse,terms,hasAction};
+  // Group identical quotations so repeating the same claim is never treated as a backup.
+  function stress(rows) {
+    const fragile=new Map();
+    for(const row of rows){
+      const quotes=row.hits.filter(h=>h.action&&!h.ignored);
+      if(new Set(quotes.map(q=>q.value)).size!==1)continue;
+      const {value,index}=quotes[0];
+      if(!fragile.has(value))fragile.set(value,{value,index,labels:[]});
+      fragile.get(value).labels.push(row.label);
+    }
+    return [...fragile.values()].sort((a,b)=>b.labels.length-a.labels.length||a.index-b.index);
+  }
+  const api={stress,detect,analyze,parse,terms,hasAction};
   if(typeof module!=='undefined')module.exports=api;
   else scope.Proof=api;
 })(globalThis);

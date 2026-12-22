@@ -100,9 +100,19 @@ function summary(){
  <p>${gap<0?'Every skill has an action line. Check each claim before your interview.':next>=0?'This skill appears without a clear action. Which project did you use it in, and what changed?':'Only add this skill if you can point to real work. Otherwise, make a learning plan.'}</p>
  ${btn(gap<0?'practice':'inspect-'+gap,(gap<0?'Start interview prep':'Review skill')+' '+icon('arrow'),'','link')}</section></aside>`
 }
+function stressView(){
+ const fragile=Proof.stress(rows);
+ const supported=counts(rows).shown;
+ const pct=x=>Math.round(100*x/rows.length)+'%';
+ return `<div class="pad"><h2>Which bullet would you keep?</h2>
+ <p>Shortening a resume can remove the only example of a skill. See what would lose context if you cut each quote. This simulation leaves your text intact.</p>
+ ${!fragile.length?'<p class="excerpt">'+(supported?'Every skill in context has another distinct action line.':'Add a project bullet to test its impact.')+'</p>':''}
+ ${fragile.map(({value,index,labels})=>`<article class="impact"><div class="between"><small>Without line ${index+1}</small><strong>${pct(supported)} → ${pct(supported-labels.length)}</strong></div><p>${paintLine(value,labels)}</p><div class="row">${labels.map(label=>btn('inspect-'+match.labels.indexOf(label),esc(label),'','state listed')).join('')}</div></article>`).join('')}
+ <p class="muted">Identical copies of a line count once. Each cut is tested independently.</p></div>`;
+}
 function dashboard(){
- return `<div class="layout"><section class="panel"><div class="panelhead between"><div><h2>Evidence map</h2><p>Select a skill to inspect its source.</p></div>
- <div class="segments">${btn('graph','Map','map',view==='graph'?'sel':'')}${btn('list','List','list',view==='list'?'sel':'')}</div></div>${view==='graph'?graph():displayList()}</section>${summary()}</div>`;
+ return `<div class="layout"><section class="panel"><div class="panelhead between"><div><h2>Evidence map</h2><p>${view==='stress'?'Find the cost of trimming a bullet.':'Select a skill to inspect its source.'}</p></div>
+ <div class="segments">${btn('graph','Map','map',view==='graph'?'sel':'')}${btn('list','List','list',view==='list'?'sel':'')}${btn('stress','Stress test','branch',view==='stress'?'sel':'')}</div></div>${view==='graph'?graph():view==='stress'?stressView():displayList()}</section>${summary()}</div>`;
 }
 
 function render(){
@@ -127,7 +137,7 @@ function render(){
 function lab(){
  return `<div class="lab"><section class="panel pad"><h2>Rewrite lab</h2><p>Write one bullet per line. Describe what you did, how you did it, and an outcome you can defend.</p>
  <label for="draft">Resume text</label><textarea rows="13" id="draft" maxlength="30000"></textarea>
- <p id="draftError" class="error"></p><div class="end">${btn('discard','Discard draft') }${btn('apply','Apply changes','','primary')}</div></section>
+ <button data-go="saveText" class="link">Save draft as .txt</button><p id="draftError" class="error"></p><div class="end">${btn('discard','Discard draft') }${btn('apply','Apply changes','','primary')}</div></section>
  <section class="panel pad"><div class="between"><h2>Change preview</h2>${revision.length?btn('undo','Undo last edit','','link'):''}</div><p>Original → current draft</p><div id="diff"></div></section></div>`;
 }
 function diff(){
@@ -155,7 +165,7 @@ function inspect(i){
  <p>${r.state==='shown'?'The skill and an action appear on the same line. Check that the action really describes this skill.':r.state==='listed'?'A mention alone leaves the work unclear. Name a specific task if you actually used this skill.':'No included line matches. Leave the gap if you have no relevant experience.'}</p>
  ${r.hits.map((h,j)=>`<div class="excerpt ${h.ignored?'missing':r.state}"><div class="between"><small>Line ${h.index+1}${h.ignored?' · excluded':''}</small>${btn('toggle-'+i+'-'+j,h.ignored?'Restore':'Exclude quote','','link')}</div><p>${paintLine(h.value,[r.label])}</p></div>`).join('')}
  <h3>Interview question</h3><p>${esc(question(r))}</p>
- <div class="end">${btn('practice','Practice') }${btn('line-'+i,'Edit in rewrite lab','edit','primary')}</div>`);
+ <div class="end">${btn('practiceSkill-'+i,'Practice') }${btn('line-'+i,'Edit in rewrite lab','edit','primary')}</div>`);
 }
 function inputs(empty){
  modal(empty?'New match':'Edit inputs',`<p>Compare plain text on this device. Paste one resume bullet per line. Starting a comparison replaces the previous notes and edit history.</p>
@@ -172,7 +182,7 @@ function inputs(empty){
  $('#suggest').onclick=()=>{
   const detected=Proof.detect($('#job').value);
   if(detected.length)$('#labels').value=detected.slice(0,24).join(', ');
-  $('#detected').textContent=detected.length?'Found '+detected.length+' skills. Review the first '+Math.min(24,detected.length)+' below before comparing.':'No known skills found. Enter your own comma-separated list.';
+  $('#detected').textContent=detected.length?'Found '+detected.length+' skills. Review the first '+Math.min(24,detected.length)+' above before comparing.':'No known skills found. Enter your own comma-separated list.';
  };
  $('#file').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
@@ -215,14 +225,20 @@ function go(action){
   else match.excluded.push({label:r.label,value:h.value});
   render();inspect(+a);return;
  }
+ if(key==='saveText'){
+ const url=URL.createObjectURL(new Blob([draft],{type:'text/plain;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download='proofline-resume.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);return;
+ }
  if(key==='export')return printSheet();
+ if(key==='undo'&&draft!==match.text){notify('Apply or discard the current draft before undoing.');return}
  if(key==='undo'&&revision.length){Object.assign(match,revision.pop());draft=match.text;render();return}
+ if(key==='practiceSkill'){dialog.close();page='practice';render();document.querySelectorAll('details').forEach((el,i)=>el.open=i===Number(a));$('#n'+a).focus();return}
  if(key==='discard'){draft=match.text;render();return}
  if(key==='apply'){
   if(!draft.trim())return $('#draftError').textContent='Keep at least one resume line.';
   if(draft!==match.text){remember();match.text=draft;notify('Changes applied. Undo is available in Rewrite lab.')}
  }
- if(key==='list'||key==='graph'){view=key;render();return}
+ if(key==='list'||key==='graph'||key==='stress'){view=key;render();return}
  dialog.close();
  page=key==='line'||key==='edit'?'edit':key==='practice'?'practice':'map';render();window.scrollTo(0,0);
  if(key==='line'){
