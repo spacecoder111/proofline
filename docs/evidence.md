@@ -51,3 +51,14 @@ This addendum supersedes the pre-publication CI status in the original evidence 
 ## Next evidence worth collecting
 
 Run the trial in docs/decision.md, record anonymized timings and disagreements, and let the observed errors drive the next tests. Add future code review links here. Keep any future model and effort choices as shown by the client, with a short task-specific reason.
+
+## Regression and release pass · 29 December 2026
+
+The participant approved a focused fix and versioned release after an independent background check found that LangGraph was not automatically detected. This pass used the ChatGPT assistant with local Git/Node tooling; the interface did not expose a verifiable model name or effort setting. No independent participant test or real hiring accuracy is claimed.
+
+- Understand/plan: reproduce the missing technology with a synthetic AI internship requirement list: Python, FastAPI, LangGraph, RAG, PostgreSQL and unit testing.
+- Test first: the original 12 engine tests passed. The two added tests failed on the original engine (missing LangGraph and case-insensitive detection).
+- Build: added one vocabulary entry without changing matching boundaries, scoring, privacy or UI logic.
+- Test/review: regenerated the release and all 14 Node tests passed. Six requirements were detected in order; four had action-line support, two were mentions, and removing the first fictional bullet reduced support to one. LangGraph Cloud matched while LangGraphical and preLangGraph did not. These are synthetic examples, not scores of any person's resume.
+- Browser test: the extended Playwright scenario covers detection, excerpt inspection and stress testing at both existing viewport sizes. Local Chromium was unavailable, and the Playwright browser download returned HTTP 403. The remote workflow is the browser verification route; see GitHub Actions for observed results.
+- Ship: generated a separate versioned offline HTML and SHA-256 checksum. See [v1.0.1 release notes](../releases/v1.0.1.md). The prior evidence PDF is historical; this Markdown record is current.

@@ -59,6 +59,7 @@
     "NLP",
     "RAG|retrieval augmented generation",
     "LangChain",
+    "LangGraph",
     "LLMs|LLM|large language models",
     "OCR",
     "Pandas",

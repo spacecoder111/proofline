@@ -105,3 +105,32 @@ test("line ordering, case and Windows line endings", () => {
     "OCR",
   ]);
 });
+
+test("detect and classify LangGraph in an AI internship comparison", () => {
+  const job =
+    "Build document assistants with Python, FastAPI, LangGraph, RAG, and PostgreSQL. Add unit tests.";
+  const resume =
+    "Built Python RAG for scanned PDFs using LangGraph.\nWrote unit tests for empty retrieval results.\nSkills: FastAPI, PostgreSQL";
+  const labels = detect(job);
+  assert.deepEqual(labels, [
+    "Python", "FastAPI", "LangGraph", "RAG", "PostgreSQL", "Unit testing",
+  ]);
+  const rows = analyze(labels, resume);
+  assert.deepEqual(rows.map((r) => r.state), [
+    "shown", "listed", "shown", "shown", "listed", "shown",
+  ]);
+  assert.deepEqual(
+    require("../dist/engine.js").stress(rows)[0].labels,
+    ["Python", "LangGraph", "RAG"],
+  );
+  assert.equal(analyze(labels, resume.split("\n").slice(1).join("\n"))
+    .filter((r) => r.state === "shown").length, 1);
+});
+
+test("LangGraph detection is case insensitive, bounded and deduplicated", () => {
+  assert.deepEqual(detect("LangGraphical and preLangGraph are unrelated"), []);
+  assert.deepEqual(detect("langgraph Cloud, LANGGRAPH, LangChain"), [
+    "LangGraph", "LangChain",
+  ]);
+  assert.deepEqual(parse("langgraph, LangGraph"), ["LangGraph"]);
+});

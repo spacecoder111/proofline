@@ -57,6 +57,30 @@ const { pathToFileURL } = require("node:url");
       await click("Interview prep");
       await page.getByLabel("Your answer").first().fill("Prepared an example.");
       await visible("1 of 3 responses drafted");
+      // Regression: the built-in vocabulary must include LangGraph.
+      await click("＋ New match");
+      await page.getByLabel("Target role").fill("AI Intern");
+      await page.getByLabel("Job description").fill(
+        "Build document assistants with Python, FastAPI, LangGraph, RAG, and PostgreSQL. Add unit tests.",
+      );
+      await click("Detect skills from job");
+      assert.equal(
+        await page.getByLabel("Skills to check").inputValue(),
+        "Python, FastAPI, LangGraph, RAG, PostgreSQL, Unit testing",
+      );
+      await page.getByLabel("Resume text", { exact: true }).fill(
+        "Built Python RAG for scanned PDFs using LangGraph.\nWrote unit tests for empty retrieval results.\nSkills: FastAPI, PostgreSQL",
+      );
+      await click("Build evidence map");
+      await visible("67%");
+      await click("LangGraph, In context");
+      assert.equal(
+        await page.getByRole("dialog").locator(".excerpt p").textContent(),
+        "Built Python RAG for scanned PDFs using LangGraph.",
+      );
+      await click("Close");
+      await click("Stress test");
+      await visible("67% → 17%");
       assert.deepEqual(errors, []);
       await page.close();
     }
