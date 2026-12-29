@@ -4,7 +4,7 @@
 
 Proofline draws a line from a job requirement to the sentence where you used it. Remove a claim in the stress test and see exactly which skills lose their only supporting example. Correct weak matches, compare edits, and rehearse the questions a reviewer might ask.
 
-[Download the offline app](https://github.com/spacecoder111/proofline/raw/refs/heads/main/Proofline.html) · [Evidence pack](Proofline-Evidence.pdf) · [Build history](docs/history.md)
+[Download Proofline v1.0.1](https://github.com/spacecoder111/proofline/raw/refs/heads/main/releases/Proofline-v1.0.1.html) · [Release notes](releases/v1.0.1.md) · [Current evidence pack](docs/evidence.md) · [Original evidence PDF](Proofline-Evidence.pdf) · [Build history](docs/history.md)
 
 ## Run in ten seconds
 
